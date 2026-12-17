@@ -31,6 +31,7 @@ DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in (
 
 def _environment_int(name, default, minimum=0):
     value = os.getenv(name, str(default))
+
     try:
         result = int(value)
     except ValueError as exc:
@@ -47,16 +48,22 @@ def _environment_int(name, default, minimum=0):
 
 
 def _environment_bool(name, default):
-    return os.getenv(name, str(default)).lower() in ("true", "1", "yes")
+    return os.getenv(
+        name, str(default)
+    ).lower() in ("true", "1", "yes")
 
 
+# Secret key
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
+
 if not SECRET_KEY:
     if not DEBUG:
         raise ImproperlyConfigured(
             "DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is false."
         )
+
     SECRET_KEY = "django-insecure-development-only-key"
+
 
 if not DEBUG and (
     len(SECRET_KEY) < 50
@@ -68,59 +75,98 @@ if not DEBUG and (
         "of at least 50 characters when DJANGO_DEBUG is false."
     )
 
-SECURE_SSL_REDIRECT = _environment_bool(
-    "DJANGO_SECURE_SSL_REDIRECT",
-    not DEBUG,
-)
-SECURE_HSTS_SECONDS = _environment_int(
-    "DJANGO_SECURE_HSTS_SECONDS",
-    "0" if DEBUG else "31536000",
-)
-SECURE_HSTS_INCLUDE_SUBDOMAINS = _environment_bool(
-    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS",
-    not DEBUG,
-)
-SECURE_HSTS_PRELOAD = _environment_bool(
-    "DJANGO_SECURE_HSTS_PRELOAD",
-    False,
-)
-SESSION_COOKIE_SECURE = _environment_bool(
-    "DJANGO_SESSION_COOKIE_SECURE",
-    not DEBUG,
-)
-CSRF_COOKIE_SECURE = _environment_bool(
-    "DJANGO_CSRF_COOKIE_SECURE",
-    not DEBUG,
+
+# --------------------------------------------------
+# HOST CONFIGURATION
+# --------------------------------------------------
+
+DEFAULT_ALLOWED_HOSTS = (
+    "localhost,127.0.0.1,.vercel.app"
 )
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "localhost,127.0.0.1"
+        DEFAULT_ALLOWED_HOSTS,
     ).split(",")
     if host.strip()
 ]
 
-# API key authentication:
-# Keep false during local development.
-# Set API_REQUIRE_KEY=true before deployment.
-API_REQUIRE_KEY = os.getenv(
-    "API_REQUIRE_KEY", "false"
-).lower() in ("true", "1", "yes")
 
-API_ACCESS_KEY = os.getenv("API_ACCESS_KEY", "").strip()
+# --------------------------------------------------
+# HTTPS AND SECURITY HEADERS
+# --------------------------------------------------
+
+SECURE_SSL_REDIRECT = _environment_bool(
+    "DJANGO_SECURE_SSL_REDIRECT",
+    not DEBUG,
+)
+
+SECURE_HSTS_SECONDS = _environment_int(
+    "DJANGO_SECURE_HSTS_SECONDS",
+    0 if DEBUG else 31536000,
+)
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _environment_bool(
+    "DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS",
+    not DEBUG,
+)
+
+SECURE_HSTS_PRELOAD = _environment_bool(
+    "DJANGO_SECURE_HSTS_PRELOAD",
+    False,
+)
+
+SESSION_COOKIE_SECURE = _environment_bool(
+    "DJANGO_SESSION_COOKIE_SECURE",
+    not DEBUG,
+)
+
+CSRF_COOKIE_SECURE = _environment_bool(
+    "DJANGO_CSRF_COOKIE_SECURE",
+    not DEBUG,
+)
 
 
 # --------------------------------------------------
-# OPENROUTESERVICE CONFIGURATION
+# API KEY AUTHENTICATION
 # --------------------------------------------------
 
-OPENROUTE_API_KEY = os.getenv("OPENROUTE_API_KEY", "").strip()
-LOCATIONIQ_API_KEY = os.getenv("LOCATIONIQ_API_KEY", "")
-GEOCODING_PROVIDER = os.getenv("GEOCODING_PROVIDER", "ors").lower()
-MAPS_CONTACT_EMAIL = os.getenv("MAPS_CONTACT_EMAIL", "").strip()
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+API_REQUIRE_KEY = _environment_bool(
+    "API_REQUIRE_KEY",
+    False,
+)
+
+API_ACCESS_KEY = os.getenv(
+    "API_ACCESS_KEY", ""
+).strip()
+
+
+# --------------------------------------------------
+# EXTERNAL API CONFIGURATION
+# --------------------------------------------------
+
+OPENROUTE_API_KEY = os.getenv(
+    "OPENROUTE_API_KEY", ""
+).strip()
+
+LOCATIONIQ_API_KEY = os.getenv(
+    "LOCATIONIQ_API_KEY", ""
+).strip()
+
+GEOCODING_PROVIDER = os.getenv(
+    "GEOCODING_PROVIDER", "ors"
+).lower()
+
+MAPS_CONTACT_EMAIL = os.getenv(
+    "MAPS_CONTACT_EMAIL", ""
+).strip()
+
+GEMINI_API_KEY = os.getenv(
+    "GEMINI_API_KEY", ""
+).strip()
+
 GEMINI_MODEL = os.getenv(
     "GEMINI_MODEL",
     "gemini-3.5-flash-lite",
@@ -231,6 +277,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (
             "django.contrib.auth.password_validation."
+            "CommonPasswordValidator"
+        ),
+    },
+    {
+        "NAME": (
+            "django.contrib.auth.password_validation."
             "NumericPasswordValidator"
         ),
     },
@@ -242,15 +294,12 @@ AUTH_PASSWORD_VALIDATORS = [
 # --------------------------------------------------
 
 REST_FRAMEWORK = {
-    # OpenAPI schema
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 
-    # Authentication and permissions
     "DEFAULT_PERMISSION_CLASSES": [
         "api.permissions.APIKeyPermission",
     ],
 
-    # Request throttling
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -261,17 +310,14 @@ REST_FRAMEWORK = {
         "user": "300/minute",
     },
 
-    # Pagination
     "DEFAULT_PAGINATION_CLASS": (
         "api.pagination.StandardResultsPagination"
     ),
 
     "PAGE_SIZE": 25,
 
-    # Centralized error handling
     "EXCEPTION_HANDLER": "api.exceptions.api_exception_handler",
 
-    # JSON responses by default
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],
@@ -310,7 +356,7 @@ USE_TZ = True
 # STATIC FILES
 # --------------------------------------------------
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
