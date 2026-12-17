@@ -145,6 +145,10 @@ The key is sent only from Django to Google in an HTTP header. Never put it in `m
 - `GET /api/v1/vehicle/config/` — show default vehicle assumptions.
 - `GET /api/schema/`, `GET /api/docs/`, `GET /api/redoc/` — OpenAPI schema and UI.
 
+## Postman API collection
+
+The importable collection at [`postman/Fuel-Route-Optimizer.postman_collection.json`](./postman/Fuel-Route-Optimizer.postman_collection.json) exercises the existing Django API; Postman sends and tests the requests, while Django implements and serves the endpoints. It includes a health check, default and submitted vehicle configuration, route calculation, stations along a route, fuel-stop optimization, invalid-request validation, station search, and nearby-station search. Post-response checks verify status codes and key response fields, including the optimization endpoint's documented infeasible-plan response. Start the local server with `python manage.py runserver`, import the collection into Postman, and use the Collection Runner to run its requests and view the checks. Set its `baseUrl` variable if the server uses a different address. If `API_REQUIRE_KEY=true`, add the `X-API-Key` header in Postman using the local `API_ACCESS_KEY`; do not store or export real keys in the collection.
+
 ## Map and routing providers
 
 - [Photon](https://github.com/komoot/photon) provides forward geocoding from OpenStreetMap data. The API endpoint used is `https://photon.komoot.io/api/`.
