@@ -97,6 +97,25 @@ class FuelRouteOptimizationApiTests(TestCase):
         self.assertFalse(body["ai_summary"]["available"])
         self.assertIn("GEMINI_API_KEY", body["ai_summary"]["error"])
 
+    @patch(
+        "api.v1_views.geocode_location",
+        side_effect=RuntimeError("unexpected provider failure"),
+    )
+    def test_unhandled_exception_returns_json_error(self, geocode):
+        response = self.client.post(
+            "/api/v1/optimize/",
+            {"start": "Start", "finish": "Finish"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response["Content-Type"], "application/json")
+        self.assertEqual(
+            response.json()["error"]["message"],
+            "An internal server error occurred.",
+        )
+        geocode.assert_called_once_with("Start")
+
     @patch("routing.osm_service.requests.get")
     def test_optimize_uses_at_most_three_calls_and_caches_results(self, get):
         get.side_effect = [

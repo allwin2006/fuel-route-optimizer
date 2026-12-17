@@ -434,6 +434,23 @@ function apiError(data, status) {
     return `Request failed with HTTP ${status}. Check the Django server output.`;
 }
 
+async function parseApiResponse(response) {
+    const text = await response.text();
+
+    if (!text.trim()) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        throw new Error(
+            `The server returned a non-JSON response (HTTP ${response.status}). ` +
+            "The deployment may be unavailable or the API route may be missing."
+        );
+    }
+}
+
 form.addEventListener("submit", async event => {
     event.preventDefault();
 
@@ -471,7 +488,7 @@ form.addEventListener("submit", async event => {
             })
         });
 
-        const data = await response.json();
+        const data = await parseApiResponse(response);
 
         if (!response.ok) {
             throw new Error(apiError(data, response.status));
