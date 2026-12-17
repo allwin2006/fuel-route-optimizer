@@ -1,0 +1,95 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuel Route Optimizer</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet" href="{% static 'api/map.css' %}?v=6">
+</head>
+<body>
+
+<header id="bar">
+    <div class="brand">
+        <span class="brand-icon">⛽</span>
+        <div>
+            <h1>Fuel Route</h1>
+            <p>Smart route and fuel optimization</p>
+        </div>
+    </div>
+
+    <form id="routeForm">
+        <input id="start" name="start" type="text"
+               placeholder="Start — e.g. Dallas, TX" required>
+
+        <input id="finish" name="finish" type="text"
+               placeholder="Destination — e.g. Los Angeles, CA" required>
+
+        <button id="optimizeButton" type="submit">Plan Route</button>
+    </form>
+
+    <span id="mapStatus">Ready</span>
+</header>
+
+<div id="errorMessage"></div>
+
+<main id="map">
+    <div id="mapNotice" role="status" aria-live="polite"></div>
+</main>
+
+<footer id="panel">
+    <section class="summary">
+        <h2>Trip Summary</h2>
+        <div class="metrics">
+            <div class="metric">
+                <strong id="distance">--</strong>
+                <span>Distance</span>
+            </div>
+            <div class="metric">
+                <strong id="fuelCost">--</strong>
+                <span>Estimated trip fuel cost</span>
+            </div>
+            <div class="metric">
+                <strong id="stopSpend">--</strong>
+                <span>Additional stop spend</span>
+            </div>
+            <div class="metric">
+                <strong id="gallons">--</strong>
+                <span>Gallons to buy</span>
+            </div>
+            <div class="metric">
+                <strong id="duration">--</strong>
+                <span>Driving time</span>
+            </div>
+            <div class="metric">
+                <strong id="fuelStops">--</strong>
+                <span>Fuel stops</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="station-section">
+        <h2 id="stationHeading">Recommended Fuel Stops</h2>
+        <div id="stationList">
+            <p class="muted">Enter a route to see recommended fuel stops.</p>
+        </div>
+    </section>
+
+    <section class="ai-section" aria-labelledby="aiHeading">
+        <h2 id="aiHeading">AI trip guidance</h2>
+        <p id="tripFacts">Plan a route to see the cost and fuel-stop summary.</p>
+        <p id="aiSummary" role="status" aria-live="polite">
+            AI route guidance will appear after planning a trip.
+        </p>
+    </section>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{% static 'api/map.js' %}?v=7"></script>
+
+</body>
+</html>
