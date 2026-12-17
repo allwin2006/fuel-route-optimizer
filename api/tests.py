@@ -45,6 +45,14 @@ class FuelRouteOptimizationApiTests(TestCase):
         response = self.client.get("/")
 
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="landingView"')
+        self.assertContains(response, 'id="loginForm"')
+        self.assertContains(response, 'id="loginEmail"')
+        self.assertContains(response, 'type="email"')
+        self.assertContains(response, 'id="loginPassword"')
+        self.assertContains(response, 'type="password"')
+        self.assertContains(response, "Prototype access only.")
+        self.assertContains(response, 'id="plannerView" class="planner-view" hidden')
         self.assertContains(response, 'id="routeForm"')
 
     @patch("api.v1_views.get_driving_route")

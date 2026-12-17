@@ -80,6 +80,8 @@ python manage.py runserver
 
 Open the map at <http://127.0.0.1:8000/> (also available at <http://127.0.0.1:8000/api/map/>). API documentation is available at <http://127.0.0.1:8000/api/docs/> and the health check at <http://127.0.0.1:8000/api/v1/health/>.
 
+The landing page includes prototype-only access: enter a valid-format email address and any non-empty password to open the planner. This is a client-side demonstration gate, not real authentication; credentials are not verified, stored, or sent to the server. Do not rely on it to protect private data or APIs.
+
 ## Optimize route API
 
 `POST /api/v1/optimize/`

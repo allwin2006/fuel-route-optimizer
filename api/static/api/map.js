@@ -1,6 +1,12 @@
 "use strict";
 
-const map = L.map("map").setView([39.5, -98.35], 4);
+const initialMapCenter = [39.5, -98.35];
+const map = L.map("map").setView(initialMapCenter, 4);
+
+window.addEventListener("fuel-route:planner-shown", () => {
+    map.invalidateSize({ pan: false });
+    map.setView(initialMapCenter, 4, { animate: false });
+});
 
 const tileSources = [
     {
@@ -216,9 +222,9 @@ function drawRoute(data, start, finish) {
 
     routeLayer = L.geoJSON(geojson, {
         style: {
-            color: "#3b82f6",
-            weight: 5,
-            opacity: 0.9
+            color: "#d17a1d",
+            weight: 4,
+            opacity: 0.95
         }
     }).addTo(map);
 
@@ -249,14 +255,14 @@ function drawRoute(data, start, finish) {
     const last = coordinates[coordinates.length - 1];
 
     const startIcon = L.divIcon({
-        html: '<div style="background:#22c55e;width:15px;height:15px;border-radius:50%;border:3px solid white"></div>',
+        html: '<div style="background:#24425e;width:15px;height:15px;border-radius:50%;border:3px solid #fcfdfe;box-shadow:0 1px 5px #1d2b3966"></div>',
         className: "",
         iconSize: [15, 15],
         iconAnchor: [7, 7]
     });
 
     const finishIcon = L.divIcon({
-        html: '<div style="background:#ef4444;width:15px;height:15px;border-radius:50%;border:3px solid white"></div>',
+        html: '<div style="background:#d17a1d;width:15px;height:15px;border-radius:50%;border:3px solid #fcfdfe;box-shadow:0 1px 5px #1d2b3966"></div>',
         className: "",
         iconSize: [15, 15],
         iconAnchor: [7, 7]
